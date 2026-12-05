@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Idle Fun Park</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#24407a"><title>Idle Fun Park</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui;user-select:none}
 body{margin:0;background:#7ccf5a;color:#223}
@@ -60,8 +60,20 @@ nav button{position:relative}nav button[data-n]:not([data-n=""])::after{content:
 .face{width:130px;height:130px;margin:8px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#cdd8ee 0)}.face span{width:102px;height:102px;border-radius:50%;background:#fff;display:grid;place-content:center;font-size:30px;font-weight:900}.face small{display:block;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grid div{background:#fff;border-radius:12px;padding:7px}.grid small,.grid b{display:block}
 #tp{position:fixed;z-index:9;left:8px;top:100px;max-height:60vh;overflow:auto;display:grid;gap:5px;background:#eef6ffee;border-radius:16px;padding:8px;border:3px solid #fff}#tp[hidden]{display:none}#tp button{background:#4a6fb5}
+html,body{overscroll-behavior:none;height:100%}body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation;font-size:14px}#view,#view canvas{touch-action:none}
+header{padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(8px + env(safe-area-inset-left))}header,header>#bar{pointer-events:none}#bar>*{pointer-events:auto}
+header b{font-size:24px;background:linear-gradient(#35589f,#1b2f60);border:3px solid #ffd94a;box-shadow:0 4px 10px #0005}#info{border:2px solid #ffffff88;color:#fff}
+#bar{margin-top:8px;gap:7px}#bar button{padding:8px 13px;min-height:38px;border-radius:20px;border:2px solid #fff;background:linear-gradient(#ffb637,#f57c0a);box-shadow:0 3px 0 #a85200,0 5px 10px #0003}
+#song{flex-basis:100%;width:max-content;color:#fff;font-size:12px;text-shadow:0 1px 3px #000;pointer-events:none!important}
+nav{margin:0 auto;max-width:560px;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:24px;border:3px solid #fff;background:#1d3470ee;box-shadow:0 6px 18px #0006;padding:6px}
+nav button{min-height:50px;border-radius:17px;font-size:15px;background:linear-gradient(#5a86d6,#3a5aa0)}nav .on{background:linear-gradient(#ffb637,#f57c0a)}
+main{bottom:0;padding-bottom:calc(86px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.c{border:2px solid #fff;border-radius:20px;box-shadow:0 5px 14px #24407a33}.c button,.acts button{min-height:46px}#x{min-height:40px;min-width:44px}
+#tp{top:150px;left:calc(8px + env(safe-area-inset-left));max-height:calc(100% - 250px)}#tp button{min-height:40px}#sx{min-width:44px;min-height:40px}
+@media(max-width:420px){header b{font-size:20px}#info{font-size:11px}#bar{gap:5px}#bar button{padding:6px 9px;font-size:12px}.c{gap:7px;padding:8px}.c button{min-width:78px;font-size:12px}.stats{grid-template-columns:1fr 1fr}.logo{font-size:34px}}
+@media(max-height:520px){header{display:flex;gap:8px;align-items:center}header b{font-size:18px}#bar{margin:0}#song,#info{display:none}nav{max-width:400px;padding:3px}nav button{min-height:38px}main{padding-bottom:64px}#tp{top:52px;max-height:calc(100% - 120px);grid-template-columns:1fr 1fr}#hero canvas,.hero canvas{height:55vh}.logo{font-size:30px}#intro{gap:6px}}
 </style></head><body>
-<header><b id="money"></b><div id="info"></div><div id="bar"><button id="qty">Buy x1</button><button id="snd">Sound</button><button id="statbtn">Statistics</button><button id="travel">Map</button><span id="goal" hidden></span><button id="claim" hidden>Claim</button></div></header>
+<header><b id="money"></b><div id="info"></div><div id="bar"><button id="qty">Buy x1</button><button id="snd">Sound</button><button id="statbtn">Statistics</button><button id="travel">Map</button><span id="song">♪ Sunny Stroll</span><span id="goal" hidden></span><button id="claim" hidden>Claim</button></div></header>
 <div id="view"></div><div id="stats" hidden></div><div id="tp" hidden></div><div id="intro"><div class="logo">IDLE FUN PARK</div><p>Start with one Shooting Gallery.<br>Build the greatest park ever!</p><button id="play">PLAY</button><small>Drag to move · Pinch/scroll to zoom · Tap a ride to upgrade</small></div>
 <main id="main"></main>
 <nav id="nav"></nav>
@@ -191,9 +203,20 @@ const coin=()=>{noise(.05,.12,5000);bell(1319,0,.03,.25);bell(1760,.06,.025,.3)}
 const thump=(at=0,v=.3)=>{tone(120,.25,v,at,40);noise(.12,v/2,300,at,100,"lowpass")};
 const SFX=[()=>{noise(.12,.5,1800,0,300,"lowpass");thump(0,.15);bell(880,.14,.04)},()=>[392,494,587].forEach((f,i)=>bell(f,i*.14,.05,1)),()=>{noise(1.2,.3,300,0,1800,"bandpass",.5);for(let i=0;i<8;i++)noise(.04,.2,900,i*.09)},()=>{noise(1,.45,2500,0,300,"lowpass",.05);noise(.5,.15,4000,.15)},()=>{tone(220,1.4,.07,0,130,.4);tone(233,1.4,.05,.1,138,.4);noise(1.4,.12,500,0,200,"bandpass",.6)},()=>{noise(.9,.3,2500,0,200,"bandpass",.3);thump(.85,.4)},()=>{noise(.5,.25,600,0,5000,"bandpass",.05);noise(.5,.2,5000,.2,500)},()=>{noise(1.3,.2,400,0,900,"bandpass",.6);[523,659,784].forEach((f,i)=>bell(f,i*.2,.03))},()=>{noise(1,.6,350,0,90,"lowpass",.2);tone(95,.9,.2,0,55,.2)},()=>{noise(.9,.35,200,0,1600,"lowpass",.3);noise(.4,.15,3000,.5,800)},()=>{thump(0,.5);noise(.7,.4,900,0,100,"lowpass");thump(.25,.3)},()=>{noise(1.5,.4,400,0,2200,"lowpass",.6);noise(1,.25,3000,.7,300,"lowpass",.2);[392,494,587].forEach((f,i)=>bell(f,i*.12,.04))},()=>{noise(1.6,.55,180,0,60,"lowpass",.1);thump(.1,.5);noise(.8,.2,1200,.3,200)}];
 const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>bell(f,i*.11,.08,1));noise(.8,.06,6000,.3,9000,"highpass",.2)};
-// gentle waltz-pop loop: pad, bass, mallet melody, shaker
-const CH=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],MEL=[784,0,659,784,880,0,784,0,659,0,523,659,880,0,0,0,698,0,880,1047,880,0,698,0,587,0,784,0,988,784,587,0];
-let step=0;setInterval(()=>{if(mute||!AC||document.hidden)return;const i=step%32,c=CH[i>>3];if(i%8==0)c.forEach(f=>tone(f,2.4,.016,0,0,.6));if(i%4==0)tone(c[0]/2,.55,.07);if(i%4==2){tone(c[2]/2,.4,.045);noise(.05,.05,7000,0,0,"highpass")}noise(.03,i%2?.025:.012,8000,0,0,"highpass");if(MEL[i])bell(MEL[(step>>5)%2&&i%2?(i+16)%32:i]||MEL[i],0,.035,.7);step++},270);
+// three theme songs that take turns
+const SONGS=[
+{n:"Sunny Stroll",ms:270,bars:32,ch:[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],mel:[784,0,659,784,880,0,784,0,659,0,523,659,880,0,0,0,698,0,880,1047,880,0,698,0,587,0,784,0,988,784,587,0]},
+{n:"Carnival March",ms:200,bars:40,ch:[[196,247,294],[262,330,392],[294,370,440],[196,247,294]],mel:[587,587,784,0,988,0,784,0,659,784,1047,0,784,0,659,0,880,0,740,880,1175,0,880,0,988,880,784,740,784,0,0,0]},
+{n:"Starlight Lagoon",ms:360,bars:24,ch:[[220,262,330],[175,220,262],[262,330,392],[165,196,247]],mel:[659,0,0,880,0,784,659,0,523,0,698,0,880,0,0,0,784,0,659,0,1047,0,988,0,784,0,0,659,0,587,659,0]}];
+let step=0,song=0;(function tick(){const S0=SONGS[song];if(!mute&&AC&&!document.hidden){const i=step%32,c=S0.ch[i>>3],m=S0.mel[i],alt=(step>>5)%2;
+ if(i%8==0)c.forEach(f=>tone(f,song==2?3.2:2,song==1?.01:.017,0,0,song==2?1:.4));
+ if(song==0){if(i%4==0)tone(c[0]/2,.55,.07);if(i%4==2){tone(c[2]/2,.4,.045);noise(.05,.05,7000,0,0,"highpass")}noise(.03,i%2?.025:.012,8000,0,0,"highpass")}
+ if(song==1){if(i%2==0)tone((i%4?c[2]:c[0])/2,.22,.08);else c.forEach(f=>tone(f*2,.09,.012));if(i%4==0)noise(.12,.09,180,0,0,"lowpass");if(i%4==2)noise(.08,.06,2500);if(i>=28)noise(.04,.05,3000,.1)}
+ if(song==2){if(i%8==0)tone(c[0]/2,1.6,.07,0,0,.1);bell(c[i%3]*2,0,.012,.9);if(i%16==8)noise(1.6,.025,900,0,2200,"bandpass",.7)}
+ if(m)bell(alt&&i%2?S0.mel[(i+16)%32]||m:m,0,song==1?.03:.036,song==2?1.6:.7);
+ if(++step>=S0.bars*8){step=0;song=(song+1)%3;const el=$("song");if(el)el.textContent="♪ "+SONGS[song].n}}
+ setTimeout(tick,SONGS[song].ms)})();
+addEventListener("pointerdown",()=>{try{ac();AC.state=="suspended"&&AC.resume()}catch(e){}});
 addEventListener("click",e=>{if(e.target.closest("button")){ac();noise(.04,.2,1500)}});
 $("play").onclick=()=>{$("intro").className="gone";fanfare()};
 function banner(text,i){const d=document.createElement("div");d.id="ban";d.textContent=text;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);if(i>=0){sheet=false;draw();window.goRide&&goRide(i);window.burst&&burst(i)}}
@@ -204,7 +227,7 @@ function statsView(){const el=$("stats");if(el.hidden)return;const f0=window.fol
  el.innerHTML=`<div class="box"><button id="sx">✕</button><h2>Park statistics</h2><div class="face" style="--p:${h};--c:${h>70?"#38b86a":h>45?"#ffb400":"#e63946"}"><span>${h}%<small>happy</small></span></div><div class="grid">${c("Money per second",perSec()<100?"$"+perSec().toFixed(1):f(perSec()))}${c("Guests now",f0.length)}${c("Riding now",f0.filter(p=>p.state=="ride").length)}${c("In lines",f0.filter(p=>p.state=="wait"||p.state=="queue").length)}${c("Cars",(window.cars||[]).length+" / "+(10+4*S.up[0]))}${c("Tickets sold",S.st.guests)}${c("Ride passes sold",Object.values(sold).reduce((a,b)=>a+b,0))}${c("Rides open",S.lv.filter(x=>x).length+" / "+R.length)}${c("Total ride levels",S.lv.reduce((a,b)=>a+b))}${c("Favorite ride",sold[top]?R[top][0]:"None yet")}</div><p>Happiness goes up with more rides, security, staff and managers. Long lines and high ticket prices lower it.</p></div>`}
 setInterval(statsView,1000);
 addEventListener("click",e=>{if(e.target.id=="statbtn"){$("stats").hidden=false;statsView()}else if(e.target.id=="sx"||e.target.id=="stats")$("stats").hidden=true});
-addEventListener("click",e=>{const b=e.target;if(b.id=="travel"){const el=$("tp");el.hidden=!el.hidden;el.innerHTML=[["Entrance",0,62,34],["Dock",166,55,45],["Aqua Island",214,-30,60],["Whole park",30,-100,200]].map(a=>`<button data-p="${a.slice(1)}">${a[0]}</button>`).join("")+R.map((r,i)=>S.lv[i]?`<button data-go="${i}">${r[0]}</button>`:"").join("")}
+addEventListener("click",e=>{const b=e.target;if(b.id=="travel"){const el=$("tp");el.hidden=!el.hidden;el.innerHTML=[["Entrance",0,62,34],["Dock",166,55,45],["Aqua Island",214,-30,60],["Whole park",20,-130,270]].map(a=>`<button data-p="${a.slice(1)}">${a[0]}</button>`).join("")+R.map((r,i)=>S.lv[i]?`<button data-go="${i}">${r[0]}</button>`:"").join("")}
  else if(b.dataset.p){window.peek&&peek(...b.dataset.p.split(",").map(Number));$("tp").hidden=true;sheet=false;draw()}else if(b.dataset.go!==undefined){sheet=false;draw();window.goRide&&goRide(+b.dataset.go);$("tp").hidden=true}});
 function pop(text,x,y){const d=document.createElement("div");d.className="pop";d.textContent=text;d.style.left=x+"px";d.style.top=y+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
 const goalLv=()=>10*((S.goal||0)+1),total=()=>S.lv.reduce((a,b)=>a+b),reward=()=>100*3**(S.goal||0)*8**S.park;
@@ -229,7 +252,7 @@ const sunset=Math.random()<.5; // looks only
 {const cv=document.createElement("canvas");cv.width=4;cv.height=256;const c=cv.getContext("2d"),g=c.createLinearGradient(0,0,0,256);(sunset?["#5a4a9a","#f2708a","#ffc46b"]:["#1f86d8","#55c4ee","#c8f2ff"]).forEach((v,i)=>g.addColorStop(i/2,v));c.fillStyle=g;c.fillRect(0,0,4,256);sc.background=new T.CanvasTexture(cv)}
 sc.add(new T.HemisphereLight(sunset?0xffc9a0:0xffffff,sunset?0x5a4a70:0x6a8a60,.75));
 const sun=new T.DirectionalLight(sunset?0xff9a50:0xfff4e0,sunset?.75:.6);sun.position.set(sunset?90:40,sunset?55:100,40);sun.castShadow=true;
-Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,far:900});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.001;sun.position.multiplyScalar(2);sun.position.z-=65;sun.target.position.set(0,0,-65);sc.add(sun,sun.target);
+Object.assign(sun.shadow.camera,{left:-420,right:420,top:420,bottom:-420,far:1200});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.001;sun.position.multiplyScalar(2);sun.position.z-=65;sun.target.position.set(0,0,-65);sc.add(sun,sun.target);
 // seeded random so each save keeps its own map
 if(!S.seed){S.seed=1+Math.random()*1e9|0;save()}
 let seed=S.seed;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a),pick=a=>a[rnd()*a.length|0];
@@ -262,13 +285,13 @@ const anim=[];
 // ride spots and plot sizes
 const pos=[[0,20],[-72,20],[72,20],[-72,-42],[72,-42],[0,-42],[0,-104],[-72,-104],[72,-104],[0,-166],[72,-166],[-72,-166],[-72,-228],[72,-228]],RAD=[13,18,22,22,22,15,18,19,22,22,22,21,22,22];
 // irregular island
-const coastPts=[[-100,96],[-30,100],[40,96],[100,92],[108,50],[98,20],[112,-36],[104,-96],[116,-156],[102,-216],[106,-257],[60,-274],[10,-259],[-40,-276],[-96,-264],[-112,-216],[-100,-156],[-116,-96],[-100,-36],[-108,20],[-96,60]];
+const coastPts=[[-100,96],[-30,100],[40,96],[100,92],[112,62],[101,40],[98,16],[111,-12],[103,-46],[124,-68],[147,-84],[141,-108],[112,-116],[104,-136],[128,-156],[152,-188],[138,-214],[106,-212],[103,-238],[122,-262],[118,-298],[84,-310],[66,-292],[40,-304],[52,-346],[30,-374],[-2,-362],[-8,-322],[-34,-300],[-66,-316],[-88,-352],[-128,-344],[-138,-306],[-108,-284],[-102,-256],[-134,-238],[-182,-228],[-196,-192],[-166,-170],[-128,-176],[-104,-150],[-112,-122],[-146,-108],[-172,-76],[-158,-42],[-122,-38],[-103,-18],[-118,8],[-150,22],[-146,56],[-118,62],[-97,76]];
 const shape=new T.Shape(coastPts.map(([x,z])=>new T.Vector2(x,-z)));
 function slab(k,y,h,c){const m=add(sc,new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false}),c,0,y,0);m.rotation.x=-Math.PI/2;m.scale.set(k,k,1);return m}
 const sand=slab(1.07,-8.5,5,0xf3dc9b),cliff=slab(1,-6,3.5,0x9a9488),grass=slab(1,-2.5,2.5,0x74c84a);
 const inside=(x,z)=>{let r=false;for(let i=0,j=coastPts.length-1;i<coastPts.length;j=i++){const [a,b]=coastPts[i],[c,d]=coastPts[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r};
 coastPts.forEach(([a,b],i)=>{const [c,d]=coastPts[(i+1)%coastPts.length];for(let k=0;k<6;k++)add(sc,rock(pick([2,3,4])),pick([0xa8a296,0x928c80,0xbab4a6]),a+(c-a)*k/6+rr(-2,2),rr(-6,-2),b+(d-b)*k/6+rr(-2,2),rr(0,6))});
-const sea=add(sc,box(900,1,900),sunset?0x7a6fae:0x2ba8d8,0,-9,0);sea.castShadow=false;
+const sea=add(sc,box(2600,1,2600),sunset?0x7a6fae:0x2ba8d8,0,-9,0);sea.castShadow=false;
 const foam=[...Array(60)].map((_,i)=>{const a=i*.105,m=add(sc,box(5,.2,1),0xffffff,Math.cos(a)*rr(135,175),-8.4,Math.sin(a)*rr(180,215)-62,-a);m.castShadow=false;return m});
 anim.push(t=>foam.forEach((m,i)=>m.scale.x=Math.max(.05,Math.sin(t+i))));
 // paths
@@ -282,8 +305,8 @@ const ENT=pos.map(([x,z],i)=>[x,z+RAD[i]+2]),HX=pos.map(([x])=>x<-10?-36:36);
 ENT.forEach((e,i)=>path([HX[i],e[1]],e));
 const near=(x,z,m)=>segs.some(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<m});
 const taken=[];
-const free=(x,z,r)=>!near(x,z,r+2.5)&&inside(x,z)&&z<48&&pos.every((p,i)=>Math.hypot(x-p[0],z-p[1])>r+RAD[i]+1.5)&&taken.every(q=>Math.hypot(x-q[0],z-q[1])>r+q[2]);
-function place(n,r,f){for(let i=0,k=0;k<n&&i<n*30;i++){const x=rr(-112,112),z=rr(-272,50);if(free(x,z,r)){taken.push([x,z,r]);f(x,z);k++}}}
+const free=(x,z,r)=>![[-166,-200,19],[-146,-72,16],[-112,-322,21],[24,-348,17],[130,-190,15],[-130,25,18],[30,-360,6]].some(([a,b,c])=>Math.hypot(x-a,z-b)<c+r)&&!near(x,z,r+2.5)&&inside(x,z)&&z<48&&pos.every((p,i)=>Math.hypot(x-p[0],z-p[1])>r+RAD[i]+1.5)&&taken.every(q=>Math.hypot(x-q[0],z-q[1])>r+q[2]);
+function place(n,r,f){for(let i=0,k=0;k<n&&i<n*30;i++){const x=rr(-196,152),z=rr(-374,50);if(free(x,z,r)){taken.push([x,z,r]);f(x,z);k++}}}
 // restaurants right beside the paths
 {let n=0;for(const [a,b] of segs){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);for(let d=5;d<L-3&&n<7;d+=9)for(const side of[-1,1]){const x=a[0]+dx*d/L-side*dz/L*6.5,z=a[1]+dz*d/L+side*dx/L*6.5;if(n>=12||!free(x,z,2.8))continue;taken.push([x,z,3.6]);const g=grp(x,z);g.rotation.y=Math.atan2(side*dz,-side*dx);const k=n++%4,col=[0xe63946,0x2a7de1,0xff8c1a,0xe83e8c][k];
  add(g,box(4.6,2.6,3),0xfff3df,0,1.3);add(g,box(4.8,.4,3.4),col,0,2.8);for(let i=0;i<5;i++)add(g,box(.92,.2,1.4),i%2?0xffffff:col,i*.92-1.84,2.3,1.9);add(g,box(3.4,.9,.2),0x4a2f22,0,1.5,1.55);add(g,box(4,.3,.8),0xc98a4b,0,1,1.8);
@@ -328,7 +351,11 @@ function tree(x,z){if(Math.hypot(x-TR[0],z-TR[1])<46)return palmT(x,z);if(Math.h
 place(8,2,(x,z)=>{add(sc,cyl(2.6,2.8,.7,12),0xcfd3dc,x,.35,z);add(sc,cyl(2.2,2.2,.2,12),0x35b8e8,x,.75,z);add(sc,cyl(.4,.5,2,8),0xcfd3dc,x,1.6,z);for(let k=0;k<8;k++){const d=add(sc,ball(.22),0xbfeaff);anim.push(t=>{const q=(t*.8+k/8)%1,a=k*.785;d.position.set(x+Math.cos(a)*q*1.8,2.6+q*2-q*q*3.8,z+Math.sin(a)*q*1.8)})}});
 for(let k=0,n=0;k<14;k++){const a=rr(0,6.28),r=rr(15,28),x=TR[0]+Math.cos(a)*r,z=TR[1]+Math.sin(a)*r;if(free(x,z,1.5)){taken.push([x,z,2]);if(n++%3)palmT(x,z);else{add(sc,cyl(.1,.1,3),0xffffff,x,1.5,z);add(sc,cone(2,1,8),pick([0xe63946,0x2a7de1,0xff8c1a]),x,3.2,z);add(sc,box(1.2,.2,2.6),0xff5d8f,x+1.6,.3,z)}}}
 place(40,1,(x,z)=>{if(!near(x,z,7))return;add(sc,box(2.4,.25,.8),0xc98a4b,x,.8,z);add(sc,box(2.4,.8,.2),0xc98a4b,x,1.3,z-.4);for(const a of[-1,1])add(sc,box(.2,.8,.7),0x44485a,x+a,.4,z)});
-place(950,1.4,tree);
+place(1500,1.4,tree);
+// wild headlands: hills, a lake and a lighthouse
+for(const [x,z,r]of[[-166,-200,17],[-146,-72,14],[-112,-322,19],[24,-348,15],[130,-190,13]]){for(let k=0;k<5;k++){const q=k*1.26,d=k?r*.55:0,h=k?r*rr(.4,.7):r*1.1,X=x+Math.cos(q)*d,Z=z+Math.sin(q)*d,R0=k?r*.5:r*.75;add(sc,cone(R0,h,7),k%2?0x5fae45:0x8c9488,X,h/2,Z,rr(0,6));if(!k)add(sc,cone(R0*.34,h*.34,7),0xffffff,X,h*.84,Z)}}
+{const l=add(sc,cyl(15,15,.3,13),0x35b8e8,-130,.1,25);l.scale.z=.7;for(let k=0;k<14;k++)add(sc,rock(1.6),0xbab4a6,-130+Math.cos(k*.45)*15.5,.5,25+Math.sin(k*.45)*11)}
+{const g=grp(30,-360);for(let k=0;k<5;k++)add(g,cyl(3-k*.35,3.35-k*.35,5,12),k%2?0xe63946:0xffffff,0,2.5+k*5,0);add(g,cyl(2,2,3,10),0xffd94a,0,26.5,0);add(g,cone(2.6,2.6,10),0xe63946,0,29.3,0)}
 place(35,1.3,(x,z)=>add(sc,rock(pick([.8,1.3,2])),pick([0xa8a296,0xc4beb0]),x,.5,z,rr(0,6)));
 place(90,.4,(x,z)=>{add(sc,ball(.3),pick([0xff5d8f,0xffe14a,0xffffff,0xb46bff]),x,.3,z).castShadow=false});
 // lamps along main path
@@ -845,14 +872,14 @@ window.floatAt=(i,g)=>{const now=Date.now();if(now-(last[i]||0)<1500||document.h
 // camera: drag to move, wheel/pinch to zoom
 const look=new T.Vector3(0,0,24),P0=new Map(),ray=new T.Raycaster();let zoom=34,moved=0,pinch=0;
 const place2=()=>{const a=V.clientWidth/V.clientHeight,h=zoom*Math.max(1,.8/a);cam.left=-h*a;cam.right=h*a;cam.top=h;cam.bottom=-h;cam.position.set(look.x+300,350,look.z+425);cam.lookAt(look);cam.updateProjectionMatrix()};
-const zm=k=>{zoom=Math.max(14,Math.min(270,zoom*k));place2()};
+const zm=k=>{zoom=Math.max(14,Math.min(340,zoom*k));place2()};
 const size=()=>{rd.setSize(V.clientWidth,V.clientHeight);place2()};addEventListener("resize",size);size();
 V.onpointerdown=e=>{P0.set(e.pointerId,[e.clientX,e.clientY]);if(P0.size==1)moved=0;pinch=0;V.setPointerCapture(e.pointerId)};
 V.onpointermove=e=>{const o=P0.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);P0.set(e.pointerId,[e.clientX,e.clientY]);
  if(P0.size>1){const [a,b]=[...P0.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zm(pinch/d);pinch=d;moved=99;return}
- const k=2*cam.top/V.clientHeight,az=Math.atan2(120,170);look.x=Math.max(-115,Math.min(260,look.x-(dx*Math.cos(az)+dy*1.7*Math.sin(az))*k));look.z=Math.max(-270,Math.min(100,look.z-(-dx*Math.sin(az)+dy*1.7*Math.cos(az))*k));place2()};
+ const k=2*cam.top/V.clientHeight,az=Math.atan2(120,170);look.x=Math.max(-190,Math.min(260,look.x-(dx*Math.cos(az)+dy*1.7*Math.sin(az))*k));look.z=Math.max(-370,Math.min(100,look.z-(-dx*Math.sin(az)+dy*1.7*Math.cos(az))*k));place2()};
 V.onpointercancel=e=>P0.delete(e.pointerId);
-V.onpointerup=e=>{P0.delete(e.pointerId);if(moved>8)return;const r=V.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+V.onpointerup=e=>{P0.delete(e.pointerId);if(moved>(e.pointerType=="touch"?18:8))return;const r=V.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
  const hit=a=>ray.intersectObjects(a.filter(g=>g.visible),true).length;
  if(hit(booths))return openSec(1,"sec-t");if(hit([gar]))return openSec(1,"sec-p");if(hit([dockW,isle,isleOff,bridgeW]))return openSec(3);
  {const q=new T.Vector3();if(ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),q)){if(q.z>59&&q.z<86&&Math.abs(q.x)<49)return openSec(1,"sec-p");if(q.x>96&&q.x<146&&Math.abs(q.z-56)<10){if(S.lv[6])return openSec(3);return banner("Unlock Space Blasters to open the dock",-1)}}}
